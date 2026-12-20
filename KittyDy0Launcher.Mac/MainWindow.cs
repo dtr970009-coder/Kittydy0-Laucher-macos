@@ -262,7 +262,7 @@ public sealed class MainWindow : Window
             Foreground = TextMuted,
             TextWrapping = TextWrapping.Wrap
         });
-        auth.Children.Add(new Divider());
+        auth.Children.Add(new Border { Height = 1, Background = Brush.Parse("#3A3B44"), Margin = new Thickness(0, 8) });
         auth.Children.Add(Label("ELY.BY"));
         auth.Children.Add(_elyUser);
         auth.Children.Add(_elyPassword);
@@ -311,7 +311,7 @@ public sealed class MainWindow : Window
                 _versionPicker.Items.Clear();
                 foreach (var item in _catalog.All.Where(v => v.Type == "release").Take(250))
                     _versionPicker.Items.Add(item.Id);
-                if (_versionPicker.ItemCount > 0) _versionPicker.SelectedIndex = 0;
+                if (_versionPicker.Items.Count > 0) _versionPicker.SelectedIndex = 0;
                 SetStatus($"Đã tải danh sách Minecraft ({source}).");
             });
             AppendLog("Đã tải danh sách phiên bản Minecraft: " + source);
@@ -665,7 +665,7 @@ public sealed class MainWindow : Window
             _activeCts.Dispose();
             _activeCts = null;
             _busy = false;
-            Report(100, "Sẵn sàng.");
+            Report(100, "");
         }
     }
 
