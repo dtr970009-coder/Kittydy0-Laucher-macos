@@ -1,2 +1,10 @@
-# Kittydy0-Laucher-macos
-Launcher riêng của KittyDy0 Network cho MACOS: tự tải Java, quản lý nhiều instance riêng biệt, đủ mọi phiên bản Minecraft từ cổ nhất đến mới nhất, bấm một nút là vào server.
+# KittyDy0 Launcher for macOS
+
+macOS native GUI port of KittyDy0 Launcher 6.0.1.
+
+- Apple Silicon: osx-arm64
+- Intel: osx-x64
+- UI: Avalonia
+- Shared game, Java, account and modpack services: KittyDy0Launcher.Core
+
+See README-MAC.md for build, install, and signing details.
