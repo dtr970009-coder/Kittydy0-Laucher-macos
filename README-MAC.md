@@ -27,6 +27,16 @@ The two builds run on matching GitHub-hosted macOS architectures. They are separ
 
 CurseForge mod file downloads require a CurseForge API key in config.json. Do not commit or share that key.
 
+## Not yet at full Windows feature parity
+
+This is the first native macOS GUI pass, not a complete replacement for every Windows WPF screen. The following areas still need separate macOS UI work:
+
+- Ely.by sign-in and account management.
+- In-app Modrinth/CurseForge mod browser and mod management.
+- Advanced appearance controls, glass/refraction effects and custom backgrounds.
+- File association for double-clicking MRPACK files, plus full macOS app lifecycle polish.
+- Windows-specific Sunrise/Horizon utilities and related integrations.
+
 ## Build locally
 
 Requires .NET 8 SDK and macOS.
