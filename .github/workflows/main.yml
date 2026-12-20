@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build \${{ matrix.arch }}
+    name: Build ${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
@@ -28,7 +28,7 @@ jobs:
             rid: osx-x64
             runner: macos-15-intel
             expected_arch: x86_64
-    runs-on: \${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout
@@ -43,18 +43,18 @@ jobs:
         shell: bash
         run: |
           echo "Runner: $(uname -m)"
-          echo "Target RID: \${{ matrix.rid }}"
-          test "$(uname -m)" = "\${{ matrix.expected_arch }}"
+          echo "Target RID: ${{ matrix.rid }}"
+          test "$(uname -m)" = "${{ matrix.expected_arch }}"
 
       - name: Restore and publish native app
         shell: bash
         run: |
-          dotnet restore KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj -r "\${{ matrix.rid }}"
+          dotnet restore KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj -r "${{ matrix.rid }}"
           dotnet publish KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj \
             --configuration Release \
-            --runtime "\${{ matrix.rid }}" \
+            --runtime "${{ matrix.rid }}" \
             --self-contained true \
-            --output "./publish-\${{ matrix.rid }}" \
+            --output "./publish-${{ matrix.rid }}" \
             -p:PublishSingleFile=true \
             -p:IncludeNativeLibrariesForSelfExtract=true \
             -p:UseAppHost=true \
@@ -84,7 +84,7 @@ jobs:
       - name: Assemble .app and .dmg
         shell: bash
         run: |
-          PUBLISH_DIR="./publish-\${{ matrix.rid }}"
+          PUBLISH_DIR="./publish-${{ matrix.rid }}"
           APP="stage/KittyDy0Launcher.app"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
@@ -129,23 +129,23 @@ jobs:
 
           BUILT_ARCH="$(lipo -archs "$APP/Contents/MacOS/KittyDy0Launcher")"
           echo "App binary architecture: $BUILT_ARCH"
-          echo "$BUILT_ARCH" | grep -q "\${{ matrix.expected_arch }}"
+          echo "$BUILT_ARCH" | grep -q "${{ matrix.expected_arch }}"
 
-          ditto -c -k --sequesterRsrc --keepParent "$APP" "KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "KittyDy0Launcher-macOS-${{ matrix.rid }}-6.0.1.zip"
           ln -s /Applications stage/Applications
           hdiutil create \
             -volname "KittyDy0 Launcher 6.0.1" \
             -srcfolder stage \
             -ov \
             -format UDZO \
-            "KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.dmg"
+            "KittyDy0Launcher-macOS-${{ matrix.rid }}-6.0.1.dmg"
 
       - name: Upload macOS installer
         uses: actions/upload-artifact@v4
         with:
-          name: KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1
+          name: KittyDy0Launcher-macOS-${{ matrix.rid }}-6.0.1
           path: |
-            KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.dmg
-            KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.zip
+            KittyDy0Launcher-macOS-${{ matrix.rid }}-6.0.1.dmg
+            KittyDy0Launcher-macOS-${{ matrix.rid }}-6.0.1.zip
           if-no-files-found: error
           retention-days: 14
