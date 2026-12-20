@@ -43,7 +43,7 @@
           <TextBlock Text="Chào mừng trở lại" FontSize="28" FontWeight="Bold"/>
           <TextBlock Text="Quản lý phiên bản, modpack và thế giới Minecraft của bạn." FontSize="13" Foreground="#AAA29A"/>
         </StackPanel>
-        <Button Grid.Column="1" Classes="subtle" Content="Làm mới phiên bản" Click="OnRefreshClick" VerticalAlignment="Center"/>
+        <Button x:Name="RefreshButton" Grid.Column="1" Classes="subtle" Content="Làm mới phiên bản" Click="OnRefreshClick" VerticalAlignment="Center"/>
       </Grid>
 
       <Grid Grid.Row="1" ColumnDefinitions="1.15*,0.85*" ColumnSpacing="18">
@@ -60,7 +60,7 @@
               <TextBlock Text="TẠO INSTANCE" FontSize="11" FontWeight="Bold" Foreground="#FFB547"/>
               <TextBox x:Name="InstanceNameBox" Watermark="Tên instance (ví dụ: Survival 1.21.1)"/>
               <ComboBox x:Name="VersionPicker" Height="38"/>
-              <Button Classes="subtle" Content="Tạo instance từ phiên bản đã chọn" Click="OnCreateInstanceClick"/>
+              <Button x:Name="CreateButton" Classes="subtle" Content="Tạo instance từ phiên bản đã chọn" Click="OnCreateInstanceClick"/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -88,7 +88,7 @@
           <Border Background="#17181E" BorderBrush="#383941" BorderThickness="1" CornerRadius="14" Padding="16">
             <StackPanel Spacing="9">
               <TextBlock Text="CÔNG CỤ NHANH" FontSize="11" FontWeight="Bold" Foreground="#FFB547"/>
-              <Button Classes="subtle" Content="Nhập modpack (.mrpack / .zip)" Click="OnImportModpackClick"/>
+              <Button x:Name="ImportButton" Classes="subtle" Content="Nhập modpack (.mrpack / .zip)" Click="OnImportModpackClick"/>
               <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
                 <Button Classes="subtle" Content="Mở thư mục game" Click="OnOpenGameFolderClick"/>
                 <Button Grid.Column="1" Classes="subtle" Content="Cài Java 21" Click="OnInstallJavaClick"/>
