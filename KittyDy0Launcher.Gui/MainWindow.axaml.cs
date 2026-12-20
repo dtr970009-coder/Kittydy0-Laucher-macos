@@ -277,9 +277,11 @@ public partial class MainWindow : Window
             MSession session;
             if (useMicrosoft)
             {
-                _microsoftSession ??= await _microsoftAuth.TrySilentAsync();
-                _microsoftSession ??= await _microsoftAuth.SignInAsync();
-                session = _microsoftSession;
+                var microsoftSession = _microsoftSession
+                    ?? await _microsoftAuth.TrySilentAsync()
+                    ?? await _microsoftAuth.SignInAsync();
+                _microsoftSession = microsoftSession;
+                session = microsoftSession;
             }
             else
             {
