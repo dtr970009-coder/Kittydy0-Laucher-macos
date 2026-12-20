@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KittyDy0Launcher.Gui.MainWindow"
+        Title="KittyDy0 Launcher"
+        Width="1120" Height="760" MinWidth="900" MinHeight="640"
+        Background="#101115">
+  <Grid ColumnDefinitions="250,*">
+    <Border Grid.Column="0" Background="#17181E" BorderBrush="#303139" BorderThickness="0,0,1,0">
+      <StackPanel Margin="22" Spacing="16">
+        <StackPanel Spacing="3">
+          <TextBlock Text="KITTYDY0" FontSize="25" FontWeight="Bold" Foreground="#FFB547"/>
+          <TextBlock Text="NETWORK LAUNCHER" FontSize="10" CharacterSpacing="2" Foreground="#AAA29A"/>
+        </StackPanel>
+        <Border Height="1" Background="#34343B" Margin="0,4"/>
+        <TextBlock Text="KHÁM PHÁ" FontSize="10" FontWeight="Bold" Foreground="#938B83" CharacterSpacing="1.4"/>
+        <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ◈  Chơi Minecraft" />
+        <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ▦  Instances" Click="OnFocusInstancesClick"/>
+        <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ⇧  Nhập modpack" Click="OnImportModpackClick"/>
+        <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ◉  Java &amp; dữ liệu" Click="OnOpenDataClick"/>
+        <Border Background="#24252C" CornerRadius="12" Padding="14" Margin="0,12,0,0">
+          <StackPanel Spacing="7">
+            <TextBlock Text="KITTYDY0 NETWORK" FontSize="10" FontWeight="Bold" Foreground="#FFB547"/>
+            <TextBlock Text="kittydy0.online" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="Minecraft Java Edition" FontSize="11" Foreground="#AAA29A"/>
+            <Button Classes="primary" Content="Mở trang máy chủ" Click="OnOpenServerClick"/>
+          </StackPanel>
+        </Border>
+        <Border Background="#202128" CornerRadius="12" Padding="14">
+          <StackPanel Spacing="5">
+            <TextBlock Text="PHIÊN BẢN" FontSize="10" FontWeight="Bold" Foreground="#AAA29A"/>
+            <TextBlock Text="6.0.1 · macOS" FontSize="13" FontWeight="SemiBold"/>
+            <TextBlock x:Name="ArchitectureText" Text="Đang nhận diện CPU..." FontSize="11" Foreground="#AAA29A"/>
+            <TextBlock Text="Intel x64 · Apple Silicon ARM64" FontSize="10" Foreground="#8D8A85" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <TextBlock VerticalAlignment="Bottom" Text="Made for the KittyDy0 community" FontSize="10" Foreground="#77716B" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="28">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,22">
+        <StackPanel Spacing="5">
+          <TextBlock Text="Chào mừng trở lại" FontSize="28" FontWeight="Bold"/>
+          <TextBlock Text="Quản lý phiên bản, modpack và thế giới Minecraft của bạn." FontSize="13" Foreground="#AAA29A"/>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="subtle" Content="Làm mới phiên bản" Click="OnRefreshClick" VerticalAlignment="Center"/>
+      </Grid>
+
+      <Grid Grid.Row="1" ColumnDefinitions="1.15*,0.85*" ColumnSpacing="18">
+        <StackPanel Grid.Column="0" Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="INSTANCES CỦA BẠN" FontSize="12" FontWeight="Bold" CharacterSpacing="1.2" Foreground="#FFB547" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Classes="subtle" Content="+ Tạo mới" Click="OnCreateInstanceClick" Padding="12,7"/>
+          </Grid>
+          <Border Background="#17181E" BorderBrush="#383941" BorderThickness="1" CornerRadius="14" Padding="10">
+            <ListBox x:Name="InstanceList" Height="270" SelectionChanged="OnInstanceSelectionChanged"/>
+          </Border>
+          <Border Background="#1C1D24" BorderBrush="#383941" BorderThickness="1" CornerRadius="14" Padding="16">
+            <StackPanel Spacing="10">
+              <TextBlock Text="TẠO INSTANCE" FontSize="11" FontWeight="Bold" Foreground="#FFB547"/>
+              <TextBox x:Name="InstanceNameBox" Watermark="Tên instance (ví dụ: Survival 1.21.1)"/>
+              <ComboBox x:Name="VersionPicker" Height="38"/>
+              <Button Classes="subtle" Content="Tạo instance từ phiên bản đã chọn" Click="OnCreateInstanceClick"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="14">
+          <Border Background="#202128" BorderBrush="#4A3A2B" BorderThickness="1" CornerRadius="16" Padding="18">
+            <StackPanel Spacing="12">
+              <TextBlock Text="SẴN SÀNG VÀO GAME?" FontSize="11" FontWeight="Bold" Foreground="#FFB547" CharacterSpacing="1"/>
+              <TextBlock x:Name="SelectedInstanceText" Text="Chọn một instance ở bên trái" FontSize="21" FontWeight="Bold" TextWrapping="Wrap"/>
+              <TextBlock x:Name="SelectedInstanceMeta" Text="Chưa chọn phiên bản" FontSize="12" Foreground="#AAA29A"/>
+              <Border Height="1" Background="#3A3B43"/>
+              <TextBlock Text="Tên người chơi" FontSize="11" Foreground="#C6BFB6"/>
+              <TextBox x:Name="PlayerNameBox" Watermark="Tên Minecraft (3–16 ký tự)"/>
+              <TextBlock Text="Phương thức đăng nhập" FontSize="11" Foreground="#C6BFB6"/>
+              <ComboBox x:Name="AuthModePicker" Height="38" SelectedIndex="0">
+                <ComboBoxItem Content="Offline (không cần tài khoản)"/>
+                <ComboBoxItem Content="Microsoft / Xbox"/>
+              </ComboBox>
+              <CheckBox x:Name="AutoJoinBox" Content="Tự vào máy chủ kittydy0.online" Foreground="#D7D0C8"/>
+              <Button x:Name="LoginButton" Classes="subtle" Content="Đăng nhập Microsoft" Click="OnMicrosoftLoginClick"/>
+              <Button x:Name="LaunchButton" Classes="primary" Content="▶  CHƠI NGAY" FontSize="15" Height="48" Click="OnLaunchClick"/>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#17181E" BorderBrush="#383941" BorderThickness="1" CornerRadius="14" Padding="16">
+            <StackPanel Spacing="9">
+              <TextBlock Text="CÔNG CỤ NHANH" FontSize="11" FontWeight="Bold" Foreground="#FFB547"/>
+              <Button Classes="subtle" Content="Nhập modpack (.mrpack / .zip)" Click="OnImportModpackClick"/>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
+                <Button Classes="subtle" Content="Mở thư mục game" Click="OnOpenGameFolderClick"/>
+                <Button Grid.Column="1" Classes="subtle" Content="Cài Java 21" Click="OnInstallJavaClick"/>
+              </Grid>
+              <TextBlock x:Name="StatusText" Text="Sẵn sàng" FontSize="11" Foreground="#AAA29A" TextWrapping="Wrap"/>
+              <ProgressBar x:Name="TaskProgress" Height="5" Minimum="0" Maximum="100" Value="0"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <Border Grid.Row="2" Background="#14151A" BorderBrush="#303139" BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,18,0,0">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="NHẬT KÝ" FontSize="10" FontWeight="Bold" Foreground="#FFB547" VerticalAlignment="Top" Margin="4,2,12,0"/>
+          <ScrollViewer Grid.Column="1" Height="90" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="LogList"/>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
