@@ -5,13 +5,29 @@ on:
     branches:
       - main
       - "port/**"
+    paths:
+      - "KittyDy0Launcher.Gui/**"
+      - "KittyDy0Launcher.Core/**"
+      - "KittyDy0Launcher/Services/**"
+      - "KittyDy0Launcher/Assets/icon.png"
+      - ".github/workflows/main.yml"
   pull_request:
     branches:
       - main
+    paths:
+      - "KittyDy0Launcher.Gui/**"
+      - "KittyDy0Launcher.Core/**"
+      - "KittyDy0Launcher/Services/**"
+      - "KittyDy0Launcher/Assets/icon.png"
+      - ".github/workflows/main.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: macos-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
