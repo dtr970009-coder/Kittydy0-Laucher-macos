@@ -1,21 +1,44 @@
-# KittyDy0 Launcher trên macOS (giai đoạn 1: phần lõi)
+# KittyDy0 Launcher 6.0.1 — macOS
 
-Cấu trúc:
-- `KittyDy0Launcher/`      bản Windows (WPF) gốc, đã sửa phần lõi để dùng chung với Mac
-- `KittyDy0Launcher.Core/` phần lõi net8.0 chạy mọi hệ điều hành (liên kết file từ `KittyDy0Launcher/Services`, không copy)
-- `KittyDy0Launcher.Cli/`  bản dòng lệnh `kittydy0` để thử trên Mac
-- `.github/workflows/mac-build.yml` build trên macOS (arm64 và x64), tải file ở tab Actions > Artifacts
+Bản macOS dùng giao diện desktop Avalonia thực sự, không còn đóng gói CLI giả thành ứng dụng mở Terminal.
 
-Dùng thử trên Mac (không cần cài .NET vì bản publish đã kèm runtime):
-    tar -xzf kittydy0-osx-arm64.tar.gz
-    xattr -dr com.apple.quarantine kittydy0     # file chưa ký nên Gatekeeper sẽ chặn
-    ./kittydy0 info
-    ./kittydy0 java 21
-    ./kittydy0 play 1.21.1 Steve
+## Kiến trúc hỗ trợ
 
-Đã đổi cho Mac: thư mục dữ liệu (~/Library/Application Support/KittyDy0Launcher), java thay cho java.exe,
-tải Java dạng tar.gz đúng CPU (Apple Silicon/Intel), tìm Java trong /Library/Java/JavaVirtualMachines và Homebrew,
-mã hóa token Ely.by (AES+HMAC, khóa quyền 600), mở thư mục/link bằng `open`.
+- **Apple Silicon:** `osx-arm64` (M1/M2/M3/M4 và các máy ARM64 tương thích).
+- **Intel:** `osx-x64`.
+- Hai file DMG được build riêng; tải đúng kiến trúc của máy Mac.
+- .NET runtime được đóng kèm, không cần cài .NET SDK/runtime.
+- Java được launcher tự tìm hoặc tải theo kiến trúc CPU của macOS.
 
-Chưa làm: giao diện (Avalonia), đăng ký file .mrpack (cần Info.plist), chạy một bản duy nhất, đóng gói .app/.dmg.
-Lưu ý: phiên bản Minecraft cũ (<= 1.12, LWJGL 2) không có bản native cho Apple Silicon.
+## Tính năng hiện có
+
+- Tạo, chọn, nhân bản và xóa instance Minecraft độc lập.
+- Tải danh sách phiên bản Minecraft và khởi chạy qua CmlLib.
+- Quản lý RAM, thư mục game, thư mục mods và dữ liệu launcher.
+- Cài Fabric, Quilt, Forge và NeoForge.
+- Tìm kiếm và cài Mods / Resource Packs từ Modrinth hoặc CurseForge.
+- Nhập Modrinth `.mrpack`, CurseForge `.zip` và ZIP modpack thường.
+- Đăng nhập Offline, Microsoft/Xbox và Ely.by.
+- Nhật ký và tiến trình tải/cài đặt.
+- Tự vào server KittyDy0: `kittydy0.online:25191` (Java).
+
+Dữ liệu lưu tại `~/Library/Application Support/KittyDy0Launcher`.
+
+## Tải bản cài đặt
+
+Workflow **Build KittyDy0 Launcher for macOS** tạo các artifact:
+- `KittyDy0Launcher-macOS-osx-arm64`
+- `KittyDy0Launcher-macOS-osx-x64`
+
+Mỗi artifact chứa DMG. Mở DMG và kéo ứng dụng vào Applications.
+
+## Chữ ký ứng dụng
+
+Workflow ký ad-hoc để đóng gói và kiểm tra bundle. Bản CI hiện chưa được ký bằng Apple Developer ID và notarize; macOS có thể hiển thị cảnh báo nhà phát triển khi mở lần đầu. Phiên bản này chưa có chứng nhận notarization.
+
+## Giới hạn chưa hoàn thành
+
+- Cần GitHub Actions build thành công trước khi coi đây là bản phát hành.
+- Chưa kiểm thử giao diện trực tiếp trên máy Mac Intel và Apple Silicon vật lý.
+- Mở file `.mrpack` bằng double-click trong Finder và cơ chế chỉ chạy một launcher chưa được triển khai.
+- Sunrise/Horizon Rust và một số tích hợp riêng Windows không có trong bản macOS hiện tại.
