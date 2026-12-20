@@ -1,180 +1,151 @@
-name: Build macOS Launcher
+name: Build KittyDy0 Launcher for macOS
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
+      - "port/**"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  # JOB 1: Chạy trước - Build riêng cho chip Apple (M1/M2/M3/M4)
-  build-apple-silicon:
-    name: 1. Build Apple Silicon (arm64)
-    runs-on: macos-latest
+  build:
+    name: Build \${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Apple-Silicon-arm64
+            rid: osx-arm64
+            runner: macos-15
+            expected_arch: arm64
+          - arch: Intel-x64
+            rid: osx-x64
+            runner: macos-15-intel
+            expected_arch: x86_64
+    runs-on: \${{ matrix.runner }}
 
     steps:
-    - name: Tải mã nguồn về
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Cài đặt .NET SDK
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: '8.0.x'
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
 
-    - name: Tạo icon .icns
-      run: |
-        if [ -f "KittyDy0Launcher/Assets/icon.png" ]; then
-          mkdir -p AppIcon.iconset
-          sips -z 16 16     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_16x16.png
-          sips -z 32 32     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_16x16@2x.png
-          sips -z 32 32     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_32x32.png
-          sips -z 64 64     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_32x32@2x.png
-          sips -z 128 128   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_128x128.png
-          sips -z 256 256   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_128x128@2x.png
-          sips -z 256 256   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_256x256.png
-          sips -z 512 512   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_256x256@2x.png
-          sips -z 512 512   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_512x512.png
-          sips -z 1024 1024 KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_512x512@2x.png
-          iconutil -c icns AppIcon.iconset -o AppIcon.icns
-          rm -rf AppIcon.iconset
-        fi
+      - name: Verify runner architecture
+        shell: bash
+        run: |
+          echo "Runner: $(uname -m)"
+          echo "Target RID: \${{ matrix.rid }}"
+          test "$(uname -m)" = "\${{ matrix.expected_arch }}"
 
-    - name: Build & đóng gói DMG cho Apple Silicon
-      run: |
-        dotnet publish KittyDy0Launcher.Cli/KittyDy0Launcher.Cli.csproj -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true -o ./publish-arm64
+      - name: Restore and publish native app
+        shell: bash
+        run: |
+          dotnet restore KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj -r "\${{ matrix.rid }}"
+          dotnet publish KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj \
+            --configuration Release \
+            --runtime "\${{ matrix.rid }}" \
+            --self-contained true \
+            --output "./publish-\${{ matrix.rid }}" \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:UseAppHost=true \
+            -p:DebugType=None \
+            -p:DebugSymbols=false
 
-        APP_DIR="stage-arm64/KittyDy0Launcher.app"
-        mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
+      - name: Create macOS app icon
+        shell: bash
+        run: |
+          ICONSET="AppIcon.iconset"
+          mkdir -p "$ICONSET"
+          SOURCE="KittyDy0Launcher/Assets/icon.png"
+          test -f "$SOURCE"
+          sips -z 16 16 "$SOURCE" --out "$ICONSET/icon_16x16.png" >/dev/null
+          sips -z 32 32 "$SOURCE" --out "$ICONSET/icon_16x16@2x.png" >/dev/null
+          sips -z 32 32 "$SOURCE" --out "$ICONSET/icon_32x32.png" >/dev/null
+          sips -z 64 64 "$SOURCE" --out "$ICONSET/icon_32x32@2x.png" >/dev/null
+          sips -z 128 128 "$SOURCE" --out "$ICONSET/icon_128x128.png" >/dev/null
+          sips -z 256 256 "$SOURCE" --out "$ICONSET/icon_128x128@2x.png" >/dev/null
+          sips -z 256 256 "$SOURCE" --out "$ICONSET/icon_256x256.png" >/dev/null
+          sips -z 512 512 "$SOURCE" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
+          sips -z 512 512 "$SOURCE" --out "$ICONSET/icon_512x512.png" >/dev/null
+          sips -z 1024 1024 "$SOURCE" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
+          iconutil -c icns "$ICONSET" -o AppIcon.icns
+          rm -rf "$ICONSET"
 
-        cp "./publish-arm64/kittydy0" "$APP_DIR/Contents/MacOS/kittydy0-bin"
-        chmod +x "$APP_DIR/Contents/MacOS/kittydy0-bin"
+      - name: Assemble .app and .dmg
+        shell: bash
+        run: |
+          PUBLISH_DIR="./publish-\${{ matrix.rid }}"
+          APP="stage/KittyDy0Launcher.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-        if [ -f "AppIcon.icns" ]; then
-          cp "AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
-        fi
+          test -x "$PUBLISH_DIR/KittyDy0Launcher"
+          cp "$PUBLISH_DIR/KittyDy0Launcher" "$APP/Contents/MacOS/KittyDy0Launcher"
+          chmod 755 "$APP/Contents/MacOS/KittyDy0Launcher"
+          cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
-        cat << 'EOF' > "$APP_DIR/Contents/MacOS/KittyDy0Launcher"
-        #!/bin/bash
-        DIR="$(cd "$(dirname "$0")" && pwd)"
-        osascript -e "tell application \"Terminal\" to do script \"'$DIR/kittydy0-bin'\""
-        osascript -e 'tell application "Terminal" to activate'
-        EOF
-        chmod +x "$APP_DIR/Contents/MacOS/KittyDy0Launcher"
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key>
+            <string>KittyDy0Launcher</string>
+            <key>CFBundleIconFile</key>
+            <string>AppIcon</string>
+            <key>CFBundleIdentifier</key>
+            <string>online.kittydy0.launcher</string>
+            <key>CFBundleName</key>
+            <string>KittyDy0Launcher</string>
+            <key>CFBundleDisplayName</key>
+            <string>KittyDy0 Launcher</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>6.0.1</string>
+            <key>CFBundleVersion</key>
+            <string>601</string>
+            <key>LSMinimumSystemVersion</key>
+            <string>11.0</string>
+            <key>NSHighResolutionCapable</key>
+            <true/>
+            <key>LSApplicationCategoryType</key>
+            <string>public.app-category.games</string>
+          </dict>
+          </plist>
+          PLIST
 
-        cat << 'EOF' > "$APP_DIR/Contents/Info.plist"
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-          <key>CFBundleExecutable</key>
-          <string>KittyDy0Launcher</string>
-          <key>CFBundleIconFile</key>
-          <string>AppIcon</string>
-          <key>CFBundleIdentifier</key>
-          <string>com.kittydy0.launcher</string>
-          <key>CFBundleName</key>
-          <string>KittyDy0Launcher</string>
-          <key>CFBundlePackageType</key>
-          <string>APPL</string>
-          <key>CFBundleShortVersionString</key>
-          <string>1.0</string>
-        </dict>
-        </plist>
-        EOF
+          codesign --force --deep --sign - --timestamp=none "$APP"
+          codesign --verify --deep --strict "$APP"
 
-        codesign --force --deep --sign - "$APP_DIR"
-        ln -s /Applications "stage-arm64/Applications"
+          BUILT_ARCH="$(lipo -archs "$APP/Contents/MacOS/KittyDy0Launcher")"
+          echo "App binary architecture: $BUILT_ARCH"
+          echo "$BUILT_ARCH" | grep -q "\${{ matrix.expected_arch }}"
 
-        hdiutil create -volname "KittyDy0Launcher-arm64" -srcfolder "stage-arm64" -ov -format UDZO "KittyDy0Launcher-macOS-arm64.dmg"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.zip"
+          ln -s /Applications stage/Applications
+          hdiutil create \
+            -volname "KittyDy0 Launcher 6.0.1" \
+            -srcfolder stage \
+            -ov \
+            -format UDZO \
+            "KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.dmg"
 
-    - name: Xuất file DMG Apple Silicon
-      uses: actions/upload-artifact@v4
-      with:
-        name: KittyDy0Launcher-macOS-arm64
-        path: KittyDy0Launcher-macOS-arm64.dmg
-
-  # JOB 2: Chạy sau khi Job 1 xong - Build riêng cho chip Intel (x64) trên máy ảo mới
-  build-intel:
-    name: 2. Build Intel (x64)
-    needs: build-apple-silicon
-    runs-on: macos-latest
-
-    steps:
-    - name: Tải mã nguồn về
-      uses: actions/checkout@v4
-
-    - name: Cài đặt .NET SDK
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: '8.0.x'
-
-    - name: Tạo icon .icns
-      run: |
-        if [ -f "KittyDy0Launcher/Assets/icon.png" ]; then
-          mkdir -p AppIcon.iconset
-          sips -z 16 16     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_16x16.png
-          sips -z 32 32     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_16x16@2x.png
-          sips -z 32 32     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_32x32.png
-          sips -z 64 64     KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_32x32@2x.png
-          sips -z 128 128   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_128x128.png
-          sips -z 256 256   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_128x128@2x.png
-          sips -z 256 256   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_256x256.png
-          sips -z 512 512   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_256x256@2x.png
-          sips -z 512 512   KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_512x512.png
-          sips -z 1024 1024 KittyDy0Launcher/Assets/icon.png --out AppIcon.iconset/icon_512x512@2x.png
-          iconutil -c icns AppIcon.iconset -o AppIcon.icns
-          rm -rf AppIcon.iconset
-        fi
-
-    - name: Build & đóng gói DMG cho Intel
-      run: |
-        dotnet publish KittyDy0Launcher.Cli/KittyDy0Launcher.Cli.csproj -c Release -r osx-x64 --self-contained true -p:PublishSingleFile=true -o ./publish-x64
-
-        APP_DIR="stage-x64/KittyDy0Launcher.app"
-        mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
-
-        cp "./publish-x64/kittydy0" "$APP_DIR/Contents/MacOS/kittydy0-bin"
-        chmod +x "$APP_DIR/Contents/MacOS/kittydy0-bin"
-
-        if [ -f "AppIcon.icns" ]; then
-          cp "AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
-        fi
-
-        cat << 'EOF' > "$APP_DIR/Contents/MacOS/KittyDy0Launcher"
-        #!/bin/bash
-        DIR="$(cd "$(dirname "$0")" && pwd)"
-        osascript -e "tell application \"Terminal\" to do script \"'$DIR/kittydy0-bin'\""
-        osascript -e 'tell application "Terminal" to activate'
-        EOF
-        chmod +x "$APP_DIR/Contents/MacOS/KittyDy0Launcher"
-
-        cat << 'EOF' > "$APP_DIR/Contents/Info.plist"
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-          <key>CFBundleExecutable</key>
-          <string>KittyDy0Launcher</string>
-          <key>CFBundleIconFile</key>
-          <string>AppIcon</string>
-          <key>CFBundleIdentifier</key>
-          <string>com.kittydy0.launcher</string>
-          <key>CFBundleName</key>
-          <string>KittyDy0Launcher</string>
-          <key>CFBundlePackageType</key>
-          <string>APPL</string>
-          <key>CFBundleShortVersionString</key>
-          <string>1.0</string>
-        </dict>
-        </plist>
-        EOF
-
-        codesign --force --deep --sign - "$APP_DIR"
-        ln -s /Applications "stage-x64/Applications"
-
-        hdiutil create -volname "KittyDy0Launcher-x64" -srcfolder "stage-x64" -ov -format UDZO "KittyDy0Launcher-macOS-x64.dmg"
-
-    - name: Xuất file DMG Intel
-      uses: actions/upload-artifact@v4
-      with:
-        name: KittyDy0Launcher-macOS-x64
-        path: KittyDy0Launcher-macOS-x64.dmg
+      - name: Upload macOS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1
+          path: |
+            KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.dmg
+            KittyDy0Launcher-macOS-\${{ matrix.rid }}-6.0.1.zip
+          if-no-files-found: error
+          retention-days: 14
