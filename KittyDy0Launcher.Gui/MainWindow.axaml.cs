@@ -100,7 +100,7 @@ public partial class MainWindow : Window
         SelectedInstanceMeta.Text = $"{_selected.VersionId}  ·  {(_selected.IsInstalled ? "Đã tải game" : "Sẽ tải khi chơi")}" +
             (string.IsNullOrWhiteSpace(_selected.LoaderType) ? "" : $"  ·  {LoaderInstaller.Label(_selected.LoaderType)} {_selected.LoaderVersion}");
         AutoJoinBox.IsChecked = _selected.AutoJoin;
-        _config.LastInstanceId = _selected.Id;
+        _config.LastInstanceId = instance.Id;
         _config.Save();
     }
 
@@ -248,7 +248,8 @@ public partial class MainWindow : Window
     private async void OnLaunchClick(object? sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        if (_selected == null)
+        var instance = _selected;
+        if (instance == null)
         {
             SetStatus("Hãy chọn hoặc tạo một instance trước.");
             return;
@@ -262,8 +263,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        _selected.AutoJoin = AutoJoinBox.IsChecked == true;
-        InstanceStore.Save(_selected);
+        instance.AutoJoin = AutoJoinBox.IsChecked == true;
+        InstanceStore.Save(instance);
         _config.PlayerName = playerName;
         _config.AuthMode = useMicrosoft ? AuthMode.Microsoft : AuthMode.Offline;
         _config.LastInstanceId = _selected.Id;
@@ -286,7 +287,7 @@ public partial class MainWindow : Window
             }
 
             var runner = new GameRunner(_catalog, Log);
-            var process = await runner.LaunchAsync(_selected, session, null, _config, ReportProgress, _operationCts.Token);
+            var process = await runner.LaunchAsync(instance, session, null, _config, ReportProgress, _operationCts.Token);
             Log($"Minecraft đã khởi chạy (PID {process.Id}).");
             process.Exited += (_, _) => Log($"Minecraft đã đóng (exit code {process.ExitCode}).");
             SetStatus("Minecraft đang chạy. Bạn có thể quay lại launcher.");
@@ -373,7 +374,6 @@ public partial class MainWindow : Window
         {
             _logs.Add($"[{DateTime.Now:HH:mm:ss}] {message}");
             while (_logs.Count > 180) _logs.RemoveAt(0);
-            if (_logs.Count > 0) LogList.UpdateLayout();
         });
     }
 
