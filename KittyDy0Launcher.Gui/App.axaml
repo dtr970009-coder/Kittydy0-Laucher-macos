@@ -1,0 +1,52 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KittyDy0Launcher.Gui.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="#101115"/>
+      <Setter Property="Foreground" Value="#F7F2EB"/>
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="#F7F2EB"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="#292A32"/>
+      <Setter Property="Foreground" Value="#F7F2EB"/>
+      <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="BorderBrush" Value="#44454F"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#E58A24"/>
+      <Setter Property="Foreground" Value="#17130F"/>
+      <Setter Property="BorderBrush" Value="#FFB547"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.subtle">
+      <Setter Property="Background" Value="#202128"/>
+      <Setter Property="BorderBrush" Value="#383941"/>
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#17181E"/>
+      <Setter Property="Foreground" Value="#F7F2EB"/>
+      <Setter Property="BorderBrush" Value="#41424B"/>
+      <Setter Property="Padding" Value="10,8"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="Background" Value="#202128"/>
+      <Setter Property="Foreground" Value="#F7F2EB"/>
+      <Setter Property="BorderBrush" Value="#41424B"/>
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="#17181E"/>
+      <Setter Property="Foreground" Value="#F7F2EB"/>
+      <Setter Property="BorderBrush" Value="#383941"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="Background" Value="#49301D"/>
+      <Setter Property="Foreground" Value="#FFE0B5"/>
+    </Style>
+  </Application.Styles>
+</Application>
