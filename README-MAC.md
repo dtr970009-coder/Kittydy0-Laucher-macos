@@ -1,21 +1,64 @@
-# KittyDy0 Launcher trên macOS (giai đoạn 1: phần lõi)
+# KittyDy0 Launcher for macOS
 
-Cấu trúc:
-- `KittyDy0Launcher/`      bản Windows (WPF) gốc, đã sửa phần lõi để dùng chung với Mac
-- `KittyDy0Launcher.Core/` phần lõi net8.0 chạy mọi hệ điều hành (liên kết file từ `KittyDy0Launcher/Services`, không copy)
-- `KittyDy0Launcher.Cli/`  bản dòng lệnh `kittydy0` để thử trên Mac
-- `.github/workflows/mac-build.yml` build trên macOS (arm64 và x64), tải file ở tab Actions > Artifacts
+Version 6.0.1 · Native macOS GUI for Intel and Apple Silicon.
 
-Dùng thử trên Mac (không cần cài .NET vì bản publish đã kèm runtime):
-    tar -xzf kittydy0-osx-arm64.tar.gz
-    xattr -dr com.apple.quarantine kittydy0     # file chưa ký nên Gatekeeper sẽ chặn
-    ./kittydy0 info
-    ./kittydy0 java 21
-    ./kittydy0 play 1.21.1 Steve
+This repository builds the macOS app using Avalonia UI and reuses the cross-platform launcher core in KittyDy0Launcher.Core.
 
-Đã đổi cho Mac: thư mục dữ liệu (~/Library/Application Support/KittyDy0Launcher), java thay cho java.exe,
-tải Java dạng tar.gz đúng CPU (Apple Silicon/Intel), tìm Java trong /Library/Java/JavaVirtualMachines và Homebrew,
-mã hóa token Ely.by (AES+HMAC, khóa quyền 600), mở thư mục/link bằng `open`.
+## Supported Macs
 
-Chưa làm: giao diện (Avalonia), đăng ký file .mrpack (cần Info.plist), chạy một bản duy nhất, đóng gói .app/.dmg.
-Lưu ý: phiên bản Minecraft cũ (<= 1.12, LWJGL 2) không có bản native cho Apple Silicon.
+| Mac processor | Runtime identifier | Artifact |
+|---|---|---|
+| Apple Silicon (M1/M2/M3/M4 and later) | osx-arm64 | KittyDy0Launcher-macOS-osx-arm64-6.0.1.dmg |
+| Intel | osx-x64 | KittyDy0Launcher-macOS-osx-x64-6.0.1.dmg |
+
+The two builds run on matching GitHub-hosted macOS architectures. They are separate native builds, not one universal binary.
+
+## Included in the initial GUI port
+
+- Native Avalonia desktop window (does not open Terminal).
+- Minecraft release version catalog.
+- Multiple isolated instances.
+- Offline and Microsoft/Xbox sign-in.
+- Java 21 installer and automatic Java resolution when launching.
+- Modrinth MRPACK, CurseForge ZIP, and ordinary modpack ZIP import.
+- Fabric, Quilt, Forge and NeoForge loader installation through the shared core.
+- Per-instance game folder and progress/log view.
+- Optional quick-join to kittydy0.online.
+
+CurseForge mod file downloads require a CurseForge API key in config.json. Do not commit or share that key.
+
+## Build locally
+
+Requires .NET 8 SDK and macOS.
+
+\`\`\`bash
+dotnet restore KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj
+dotnet run --project KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj
+\`\`\`
+
+Publish Apple Silicon:
+
+\`\`\`bash
+dotnet publish KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true
+\`\`\`
+
+Publish Intel:
+
+\`\`\`bash
+dotnet publish KittyDy0Launcher.Gui/KittyDy0Launcher.Gui.csproj -c Release -r osx-x64 --self-contained true -p:PublishSingleFile=true
+\`\`\`
+
+## GitHub Actions
+
+Push to main or port/**, or run Build KittyDy0 Launcher for macOS manually. Each architecture produces a DMG and ZIP artifact.
+
+## Signing and notarization
+
+CI currently applies an ad-hoc signature for build-integrity verification. It does not use an Apple Developer ID certificate and does not notarize the app. A public release intended for frictionless Gatekeeper installation still needs signing and notarization credentials configured as GitHub Actions secrets.
+
+## Data location
+
+Launcher data is stored in:
+~/Library/Application Support/KittyDy0Launcher
+
+Existing instance data and downloaded Java remain separate from the app bundle.
