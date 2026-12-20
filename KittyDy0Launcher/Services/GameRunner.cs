@@ -13,6 +13,7 @@ namespace KittyDy0Launcher;
 public class GameRunner
 {
     public const string ServerHost = "kittydy0.online";
+    public const int ServerPort = 25191;
 
     private readonly VersionCatalog _catalog;
     private readonly Action<string> _log;
@@ -162,8 +163,8 @@ public class GameRunner
     /// <summary>Tham số tự vào server tùy phiên bản: 1.20+ dùng quickPlay, 1.6–1.19 dùng --server.</summary>
     private static string[] ServerArgs(string id, string host)
     {
-        string[] quick = { "--quickPlayMultiplayer", host };
-        string[] legacy = { "--server", host, "--port", "25565" };
+        string[] quick = { "--quickPlayMultiplayer", $"{host}:{ServerPort}" };
+        string[] legacy = { "--server", host, "--port", ServerPort.ToString() };
 
         var m = Regex.Match(id, @"^1\.(\d+)");
         if (m.Success)
