@@ -9,10 +9,10 @@
       <StackPanel Margin="22" Spacing="16">
         <StackPanel Spacing="3">
           <TextBlock Text="KITTYDY0" FontSize="25" FontWeight="Bold" Foreground="#FFB547"/>
-          <TextBlock Text="NETWORK LAUNCHER" FontSize="10" CharacterSpacing="2" Foreground="#AAA29A"/>
+          <TextBlock Text="NETWORK LAUNCHER" FontSize="10" Foreground="#AAA29A"/>
         </StackPanel>
         <Border Height="1" Background="#34343B" Margin="0,4"/>
-        <TextBlock Text="KHÁM PHÁ" FontSize="10" FontWeight="Bold" Foreground="#938B83" CharacterSpacing="1.4"/>
+        <TextBlock Text="KHÁM PHÁ" FontSize="10" FontWeight="Bold" Foreground="#938B83"/>
         <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ◈  Chơi Minecraft" />
         <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ▦  Instances" Click="OnFocusInstancesClick"/>
         <Button Classes="subtle" HorizontalContentAlignment="Left" Content="  ⇧  Nhập modpack" Click="OnImportModpackClick"/>
@@ -49,7 +49,7 @@
       <Grid Grid.Row="1" ColumnDefinitions="1.15*,0.85*" ColumnSpacing="18">
         <StackPanel Grid.Column="0" Spacing="14">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="INSTANCES CỦA BẠN" FontSize="12" FontWeight="Bold" CharacterSpacing="1.2" Foreground="#FFB547" VerticalAlignment="Center"/>
+            <TextBlock Text="INSTANCES CỦA BẠN" FontSize="12" FontWeight="Bold" Foreground="#FFB547" VerticalAlignment="Center"/>
             <Button Grid.Column="1" Classes="subtle" Content="+ Tạo mới" Click="OnCreateInstanceClick" Padding="12,7"/>
           </Grid>
           <Border Background="#17181E" BorderBrush="#383941" BorderThickness="1" CornerRadius="14" Padding="10">
@@ -58,7 +58,7 @@
           <Border Background="#1C1D24" BorderBrush="#383941" BorderThickness="1" CornerRadius="14" Padding="16">
             <StackPanel Spacing="10">
               <TextBlock Text="TẠO INSTANCE" FontSize="11" FontWeight="Bold" Foreground="#FFB547"/>
-              <TextBox x:Name="InstanceNameBox" Watermark="Tên instance (ví dụ: Survival 1.21.1)"/>
+              <TextBox x:Name="InstanceNameBox" PlaceholderText="Tên instance (ví dụ: Survival 1.21.1)"/>
               <ComboBox x:Name="VersionPicker" Height="38"/>
               <Button x:Name="CreateButton" Classes="subtle" Content="Tạo instance từ phiên bản đã chọn" Click="OnCreateInstanceClick"/>
             </StackPanel>
@@ -68,12 +68,12 @@
         <StackPanel Grid.Column="1" Spacing="14">
           <Border Background="#202128" BorderBrush="#4A3A2B" BorderThickness="1" CornerRadius="16" Padding="18">
             <StackPanel Spacing="12">
-              <TextBlock Text="SẴN SÀNG VÀO GAME?" FontSize="11" FontWeight="Bold" Foreground="#FFB547" CharacterSpacing="1"/>
+              <TextBlock Text="SẴN SÀNG VÀO GAME?" FontSize="11" FontWeight="Bold" Foreground="#FFB547"/>
               <TextBlock x:Name="SelectedInstanceText" Text="Chọn một instance ở bên trái" FontSize="21" FontWeight="Bold" TextWrapping="Wrap"/>
               <TextBlock x:Name="SelectedInstanceMeta" Text="Chưa chọn phiên bản" FontSize="12" Foreground="#AAA29A"/>
               <Border Height="1" Background="#3A3B43"/>
               <TextBlock Text="Tên người chơi" FontSize="11" Foreground="#C6BFB6"/>
-              <TextBox x:Name="PlayerNameBox" Watermark="Tên Minecraft (3–16 ký tự)"/>
+              <TextBox x:Name="PlayerNameBox" PlaceholderText="Tên Minecraft (3–16 ký tự)"/>
               <TextBlock Text="Phương thức đăng nhập" FontSize="11" Foreground="#C6BFB6"/>
               <ComboBox x:Name="AuthModePicker" Height="38" SelectedIndex="0">
                 <ComboBoxItem Content="Offline (không cần tài khoản)"/>
