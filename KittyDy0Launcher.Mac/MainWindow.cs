@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -36,14 +37,14 @@ public sealed class MainWindow : Window
     private readonly ComboBox _loaderPicker = new();
     private readonly ComboBox _modSourcePicker = new();
     private readonly ComboBox _modKindPicker = new();
-    private readonly TextBox _instanceName = new() { Watermark = "Tên instance" };
-    private readonly TextBox _playerName = new() { Watermark = "Tên người chơi (3–16 ký tự)" };
-    private readonly TextBox _ram = new() { Watermark = "RAM mặc định, MB" };
-    private readonly TextBox _loaderVersion = new() { Watermark = "Phiên bản loader (để trống = mới nhất)" };
-    private readonly TextBox _modQuery = new() { Watermark = "Tìm mod, resource pack..." };
-    private readonly TextBox _elyUser = new() { Watermark = "Email hoặc tên đăng nhập Ely.by" };
-    private readonly TextBox _elyPassword = new() { Watermark = "Mật khẩu", PasswordChar = '●' };
-    private readonly TextBox _elyTotp = new() { Watermark = "Mã 2FA (nếu bật)", MaxLength = 6 };
+    private readonly TextBox _instanceName = new() { PlaceholderText = "Tên instance" };
+    private readonly TextBox _playerName = new() { PlaceholderText = "Tên người chơi (3–16 ký tự)" };
+    private readonly TextBox _ram = new() { PlaceholderText = "RAM mặc định, MB" };
+    private readonly TextBox _loaderVersion = new() { PlaceholderText = "Phiên bản loader (để trống = mới nhất)" };
+    private readonly TextBox _modQuery = new() { PlaceholderText = "Tìm mod, resource pack..." };
+    private readonly TextBox _elyUser = new() { PlaceholderText = "Email hoặc tên đăng nhập Ely.by" };
+    private readonly TextBox _elyPassword = new() { PlaceholderText = "Mật khẩu", PasswordChar = '●' };
+    private readonly TextBox _elyTotp = new() { PlaceholderText = "Mã 2FA (nếu bật)", MaxLength = 6 };
     private readonly ListBox _modResults = new();
     private readonly ProgressBar _progress = new() { Minimum = 0, Maximum = 100, Height = 8 };
     private readonly TextBlock _status = new() { Text = "Đang khởi tạo...", TextWrapping = TextWrapping.Wrap };
@@ -52,7 +53,6 @@ public sealed class MainWindow : Window
         IsReadOnly = true,
         AcceptsReturn = true,
         TextWrapping = TextWrapping.Wrap,
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         MinHeight = 280
     };
 
